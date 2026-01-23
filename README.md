@@ -70,8 +70,8 @@ npm start
 |-------|-------|
 | **Network** | Cronos Testnet |
 | **Chain ID** | 338 |
-| **Contract** | `0x7860BCA657075Fe717e4f3583Ac369D7FA9d0C86` |
-| **Explorer** | [View on Cronos Explorer](https://explorer.cronos.org/testnet/address/0x7860BCA657075Fe717e4f3583Ac369D7FA9d0C86) |
+| **Contract** | `0x8A0918149BD77326db99Da12703D4aEd2df507Ae` |
+| **Explorer** | [View on Cronos Explorer](https://explorer.cronos.org/testnet/address/0x8A0918149BD77326db99Da12703D4aEd2df507Ae) |
 
 ## 🔄 x402 Flow Demonstration
 

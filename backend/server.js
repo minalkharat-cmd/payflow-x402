@@ -14,7 +14,7 @@ app.use(cors());
 app.use(express.json());
 
 // Contract configuration
-const CONTRACT_ADDRESS = '0x7860BCA657075Fe717e4f3583Ac369D7FA9d0C86';
+const CONTRACT_ADDRESS = '0x8A0918149BD77326db99Da12703D4aEd2df507Ae';
 const CRONOS_TESTNET_RPC = 'https://evm-t3.cronos.org';
 
 // PayFlowOrchestrator ABI (minimal for verification)

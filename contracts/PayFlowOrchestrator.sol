@@ -13,7 +13,7 @@ import "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
  * Enables AI agents to discover services, execute payments, and verify delivery
  * Built for Cronos x402 Paytech Hackathon
  * 
- * Deployed at: 0x7860BCA657075Fe717e4f3583Ac369D7FA9d0C86 (Cronos Testnet)
+ * Deployed at: 0x8A0918149BD77326db99Da12703D4aEd2df507Ae (Cronos Testnet)
  */
 contract PayFlowOrchestrator is Ownable, ReentrancyGuard, Pausable {
     using SafeERC20 for IERC20;
