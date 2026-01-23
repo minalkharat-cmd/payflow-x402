@@ -1,0 +1,22 @@
+{
+    "name": "payflow-x402",
+    "version": "1.0.0",
+    "description": "AI Agent Payment Protocol for Cronos x402 Paytech Hackathon",
+    "scripts": {
+        "deploy": "npx hardhat run scripts/deploy.js --network cronosTestnet",
+        "compile": "npx hardhat compile"
+    },
+    "devDependencies": {
+        "@nomicfoundation/hardhat-toolbox": "^4.0.0",
+        "@openzeppelin/contracts": "^5.0.0",
+        "dotenv": "^16.3.1",
+        "hardhat": "^2.19.0"
+    },
+    "keywords": [
+        "x402",
+        "cronos",
+        "ai-agent",
+        "payments"
+    ],
+    "license": "MIT"
+}

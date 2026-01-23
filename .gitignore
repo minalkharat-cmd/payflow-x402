@@ -13,3 +13,8 @@ Thumbs.db
 # Logs
 *.log
 npm-debug.log*
+
+# Hardhat
+cache/
+artifacts/
+typechain-types/
