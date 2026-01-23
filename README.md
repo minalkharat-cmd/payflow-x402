@@ -1,19 +1,29 @@
-# PayFlow x402 - AI Agent Payment Protocol
+# PayFlow x402 - AI Agent Payment Protocol 🤖💰
 
-> **Cronos x402 Paytech Hackathon Submission**
+[![Cronos Testnet](https://img.shields.io/badge/Network-Cronos%20Testnet-blue)](https://explorer.cronos.org/testnet)
+[![x402 Protocol](https://img.shields.io/badge/Protocol-x402-green)](https://www.x402.org/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-PayFlow is a decentralized payment orchestration protocol that enables AI agents to autonomously pay for premium services using the **x402 (HTTP 402 Payment Required)** standard on Cronos.
+> **🏆 Cronos x402 Paytech Hackathon Submission**
 
-## 🎯 What It Does
+PayFlow is a decentralized payment orchestration protocol that enables **AI agents to autonomously pay for premium services** using the **x402 (HTTP 402 Payment Required)** standard on the Cronos blockchain.
 
-PayFlow solves a critical problem in AI agent economics: **How can AI agents pay for services without human intervention?**
+---
 
-When an AI agent needs premium data (market analysis, sentiment feeds, API access), it:
-1. Requests the protected resource
-2. Receives an HTTP **402 Payment Required** with an x402 challenge
-3. Autonomously decides whether to pay based on its budget/rules
-4. Executes on-chain payment via the PayFlowOrchestrator contract
-5. Receives access to the premium data
+## 🎯 Problem We Solve
+
+**How can AI agents pay for services without human intervention?**
+
+As AI agents become more autonomous, they need the ability to access premium APIs, data feeds, and services independently. PayFlow bridges this gap by implementing the x402 protocol standard.
+
+### The Flow
+1. 🔍 AI Agent requests a protected resource
+2. 💳 Server returns **HTTP 402 Payment Required** with x402 challenge
+3. 🧠 Agent autonomously decides whether to pay (budget/rules)
+4. ⛓️ Agent executes on-chain payment via PayFlowOrchestrator
+5. ✅ Agent receives access to premium data
+
+---
 
 ## 🏗️ Architecture
 
@@ -27,95 +37,191 @@ When an AI agent needs premium data (market analysis, sentiment feeds, API acces
          ▼                                     ▼
 ┌──────────────────────────────────────────────────────────┐
 │              PayFlowOrchestrator Contract                │
-│           (Cronos Testnet: 0x7860BCA...)                 │
+│     Cronos Testnet: 0x8A0918149BD77326db99Da1...         │
 └──────────────────────────────────────────────────────────┘
 ```
+
+---
 
 ## 📦 Components
 
 | Component | Description |
 |-----------|-------------|
-| **PayFlowOrchestrator.sol** | On-chain payment router for AI agents |
-| **backend/server.js** | x402 Gateway - returns 402 for unpaid requests |
-| **agent/client.js** | Autonomous AI agent that handles payments |
+| **contracts/PayFlowOrchestrator.sol** | On-chain payment router with agent registry |
+| **backend/server.js** | x402 Gateway - returns 402 challenges for unpaid requests |
+| **agent/client.js** | Autonomous AI agent with payment decision logic |
+
+---
 
 ## 🚀 Quick Start
 
-### 1. Start the Backend
+### Prerequisites
+- Node.js v18+
+- npm or yarn
+- (Optional) Cronos Testnet wallet with TCRO
+
+### 1. Clone & Install
+```bash
+git clone https://github.com/minalkharat-cmd/payflow-x402.git
+cd payflow-x402
+```
+
+### 2. Start the x402 Backend Gateway
 ```bash
 cd backend
 npm install
 npm start
-# Server runs on http://localhost:3402
+# ✅ Server runs on http://localhost:3402
 ```
 
-### 2. Run the Agent (Demo Mode)
+### 3. Run the AI Agent (Demo Mode)
 ```bash
 cd agent
 npm install
 npm start
-# Shows x402 flow without wallet
+# 📡 Shows x402 flow without requiring wallet
 ```
 
-### 3. Run with Real Wallet
+### 4. Run with Real Wallet (Full Flow)
 ```bash
-# Create agent/.env
+# Create agent/.env file
 echo "PRIVATE_KEY=your_cronos_testnet_private_key" > agent/.env
 npm start
+# 💰 Executes real on-chain payments!
 ```
 
-## 📋 Contract Details
+---
+
+## 📋 Deployed Contract
 
 | Field | Value |
 |-------|-------|
-| **Network** | Cronos Testnet |
-| **Chain ID** | 338 |
-| **Contract** | `0x8A0918149BD77326db99Da12703D4aEd2df507Ae` |
+| **Network** | Cronos Testnet (Chain ID: 338) |
+| **Contract Address** | `0x8A0918149BD77326db99Da12703D4aEd2df507Ae` |
+| **Fee Collector** | `0xA812cF8ED517B6e8B70E2405FaBE88ab83AB6f1C` |
+| **Compiler** | Solidity v0.8.20 |
+| **Optimizer** | Enabled (200 runs) |
 | **Explorer** | [View on Cronos Explorer](https://explorer.cronos.org/testnet/address/0x8A0918149BD77326db99Da12703D4aEd2df507Ae) |
 
-## 🔄 x402 Flow Demonstration
+---
+
+## 🔄 x402 Protocol Flow
 
 ```javascript
-// 1. Agent requests premium data
+// 1️⃣ Agent requests premium data
 GET /api/premium/ai-market-analysis
 
-// 2. Server returns 402 with challenge
+// 2️⃣ Server returns 402 with x402 challenge
 HTTP 402 Payment Required
 {
+  "error": "Payment Required",
   "x402Challenge": {
-    "contractAddress": "0x7860BCA...",
+    "x402Version": "1.0",
+    "contractAddress": "0x8A0918149BD77326db99Da12703D4aEd2df507Ae",
+    "network": "cronos-testnet",
+    "chainId": 338,
     "serviceId": "ai-market-analysis",
     "priceWei": "10000000000000000",
     "priceFormatted": "0.01 TCRO"
   }
 }
 
-// 3. Agent pays on-chain
-contract.executePayment("ai-market-analysis", { value: "0.01" })
+// 3️⃣ Agent executes on-chain payment
+const tx = await contract.executePayment("ai-market-analysis", { 
+  value: ethers.parseEther("0.01") 
+});
+await tx.wait();
 
-// 4. Agent retries with payment proof
+// 4️⃣ Agent verifies payment with backend
+POST /api/verify-payment
+{ "txHash": "0x...", "serviceId": "ai-market-analysis" }
+
+// 5️⃣ Agent retries with payment proof
 GET /api/premium/ai-market-analysis
-Headers: x-payment-proof: 0x...txhash
+Headers: { "x-payment-proof": "0x...txhash" }
 
-// 5. Server verifies & returns premium data
+// 6️⃣ Server returns premium data!
 HTTP 200 OK
 {
-  "analysis": "BULLISH",
-  "confidence": 0.85,
-  "recommendation": "BUY"
+  "service": "ai-market-analysis",
+  "data": {
+    "analysis": "BULLISH",
+    "confidence": 0.85,
+    "signals": ["RSI oversold", "MACD crossover"],
+    "recommendation": "BUY"
+  }
 }
 ```
+
+---
+
+## 🧪 API Endpoints
+
+| Endpoint | Method | Description |
+|----------|--------|-------------|
+| `/` | GET | Health check & gateway info |
+| `/api/services` | GET | List available premium services |
+| `/api/premium/:serviceId` | GET | Premium data (returns 402 if unpaid) |
+| `/api/verify-payment` | POST | Verify on-chain payment |
+
+---
+
+## 🔐 Smart Contract Features
+
+- **Agent Registry**: Agents register on-chain with unique IDs
+- **Service Registry**: Providers list services with TCRO/ERC-20 pricing
+- **Payment Execution**: Secure, reentrancy-protected payments
+- **Platform Fee**: Configurable fee (default 0.5%)
+- **Pausable**: Emergency pause functionality
+- **Reputation System**: Track agent/service reputation scores
+
+---
 
 ## 🏆 Hackathon Tracks
 
 This project targets:
-- **Main Track**: x402 Applications - Broad use cases
-- **Best x402 AI Agentic Finance**: Autonomous agent payments
-
-## 📄 License
-
-MIT
+- ✅ **Main Track**: x402 Applications - Broad use cases
+- ✅ **Best x402 AI Agentic Finance**: Autonomous agent payments
 
 ---
 
-Built for the **Cronos x402 Paytech Hackathon** 🚀
+## 🛠️ Tech Stack
+
+- **Blockchain**: Cronos Testnet
+- **Smart Contracts**: Solidity 0.8.20, OpenZeppelin
+- **Backend**: Node.js, Express.js, ethers.js v6
+- **Agent**: Node.js, axios, ethers.js v6
+
+---
+
+## 📁 Project Structure
+
+```
+PayFlow-x402/
+├── contracts/
+│   └── PayFlowOrchestrator.sol    # Main contract
+├── backend/
+│   ├── server.js                   # x402 Gateway
+│   └── package.json
+├── agent/
+│   ├── client.js                   # AI Agent
+│   └── package.json
+├── README.md
+└── hardhat.config.js
+```
+
+---
+
+## 🤝 Contributing
+
+Contributions welcome! Please open an issue or PR.
+
+## 📄 License
+
+MIT License - see [LICENSE](LICENSE) for details.
+
+---
+
+**Built with ❤️ for the Cronos x402 Paytech Hackathon** 🚀
+
+[GitHub](https://github.com/minalkharat-cmd/payflow-x402) • [Contract Explorer](https://explorer.cronos.org/testnet/address/0x8A0918149BD77326db99Da12703D4aEd2df507Ae)
