@@ -8,6 +8,9 @@ const { ethers } = require('ethers');
 const axios = require('axios');
 require('dotenv').config();
 
+// Decision Brain - Intelligent Economic Decision Layer
+const { DecisionBrain } = require('./decision-brain');
+
 // Configuration
 const BACKEND_URL = process.env.BACKEND_URL || 'http://localhost:3402';
 const CRONOS_TESTNET_RPC = 'https://evm-t3.cronos.org';
@@ -24,11 +27,20 @@ const CONTRACT_ABI = [
 ];
 
 class PayFlowAgent {
-    constructor(privateKey) {
+    constructor(privateKey, options = {}) {
         this.provider = new ethers.JsonRpcProvider(CRONOS_TESTNET_RPC);
         this.wallet = new ethers.Wallet(privateKey, this.provider);
         this.contract = new ethers.Contract(CONTRACT_ADDRESS, CONTRACT_ABI, this.wallet);
         this.agentId = `agent-${this.wallet.address.slice(0, 8)}`;
+
+        // Initialize Decision Brain - Intelligent Economic Decision Layer
+        this.decisionBrain = new DecisionBrain({
+            strategy: options.strategy || 'balanced',
+            dailyLimit: options.dailyBudget || ethers.parseEther('0.1'),
+            learningEnabled: options.learningEnabled !== false
+        });
+        console.log(`   Strategy: ${options.strategy || 'balanced'}`);
+        console.log(`   Decision Brain: Active 🧠`);
     }
 
     async initialize() {
@@ -112,20 +124,31 @@ class PayFlowAgent {
     }
 
     /**
-     * AI decision logic for payment
+     * AI decision logic for payment - powered by Decision Brain
      */
     async decidePayment(challenge) {
-        // Simple decision: pay if under 0.02 TCRO
-        const priceWei = BigInt(challenge.priceWei);
-        const threshold = ethers.parseEther('0.02');
+        // Use Decision Brain for intelligent evaluation
+        const decision = await this.decisionBrain.evaluate(challenge, this.contract);
 
-        if (priceWei <= threshold) {
-            console.log('🧠 AI Decision: Price is acceptable, proceeding with payment');
-            return true;
-        }
+        console.log(`\n${decision.shouldPay ? '✅' : '🚫'} Decision: ${decision.shouldPay ? 'PAY' : 'DECLINE'}`);
+        console.log(`   Confidence: ${(decision.confidence * 100).toFixed(1)}%`);
+        console.log(`   Reasoning: ${decision.reasoning}`);
 
-        console.log('🧠 AI Decision: Price exceeds threshold, declining');
-        return false;
+        return decision.shouldPay;
+    }
+
+    /**
+     * Set market volatility for decision making (0-1)
+     */
+    setMarketVolatility(volatility) {
+        this.decisionBrain.setMarketVolatility(volatility);
+    }
+
+    /**
+     * Get decision statistics
+     */
+    getDecisionStats() {
+        return this.decisionBrain.getStats();
     }
 
     /**
@@ -226,6 +249,8 @@ async function main() {
 ╔═══════════════════════════════════════════════════════════╗
 ║        PayFlow x402 AI Agent - Demo Client                ║
 ║        Cronos x402 Paytech Hackathon Submission           ║
+║                                                           ║
+║  🧠 Now with Decision Brain - Intelligent Payments!       ║
 ╚═══════════════════════════════════════════════════════════╝
   `);
 
@@ -242,7 +267,19 @@ async function main() {
         return;
     }
 
-    const agent = new PayFlowAgent(PRIVATE_KEY);
+    // Configure agent with Decision Brain options
+    const agentOptions = {
+        strategy: process.env.STRATEGY || 'balanced',
+        dailyBudget: ethers.parseEther(process.env.DAILY_BUDGET || '0.1'),
+        learningEnabled: true
+    };
+
+    const agent = new PayFlowAgent(PRIVATE_KEY, agentOptions);
+
+    // Simulate market volatility (higher = data more valuable)
+    const marketVolatility = parseFloat(process.env.MARKET_VOLATILITY || '0.5');
+    agent.setMarketVolatility(marketVolatility);
+    console.log(`   Market Volatility: ${marketVolatility * 100}%\n`);
 
     // Initialize agent
     const initialized = await agent.initialize();
@@ -251,12 +288,17 @@ async function main() {
         return;
     }
 
-    // Request premium data - triggers x402 flow
+    // Request premium data - triggers x402 flow with Decision Brain
     console.log('\n' + '═'.repeat(60));
     console.log('DEMO: Requesting AI Market Analysis (0.01 TCRO)');
+    console.log('════ Decision Brain will evaluate before paying ════');
     console.log('═'.repeat(60));
 
     await agent.requestPremiumData('ai-market-analysis');
+
+    // Show decision stats
+    console.log('\n📊 Decision Brain Statistics:');
+    console.log(agent.getDecisionStats());
 }
 
 async function demoWithoutWallet() {

@@ -21,6 +21,24 @@ module.exports = {
             gasPrice: 5000000000000 // 5000 gwei - Cronos testnet needs higher gas
         }
     },
+    etherscan: {
+        apiKey: {
+            cronosTestnet: "no-api-key-needed" // Cronos uses Sourcify, no API key required
+        },
+        customChains: [
+            {
+                network: "cronosTestnet",
+                chainId: 338,
+                urls: {
+                    apiURL: "https://explorer-api.cronos.org/testnet/api",
+                    browserURL: "https://explorer.cronos.org/testnet"
+                }
+            }
+        ]
+    },
+    sourcify: {
+        enabled: true
+    },
     paths: {
         sources: "./contracts",
         cache: "./cache",

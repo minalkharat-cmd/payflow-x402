@@ -191,6 +191,59 @@ This project targets:
 - **Smart Contracts**: Solidity 0.8.20, OpenZeppelin
 - **Backend**: Node.js, Express.js, ethers.js v6
 - **Agent**: Node.js, axios, ethers.js v6
+- **Decision Brain**: Custom AI decision layer
+
+---
+
+## 🧠 Decision Brain - Intelligent Payment Decisions
+
+PayFlow includes a **Decision Brain** - an intelligent Economic Decision Layer that transforms agents from simple price-threshold payers into sophisticated economic decision-makers.
+
+### Components
+
+| Component | Purpose |
+|-----------|---------|
+| **ValueEstimator** | Estimates data value based on service type & market volatility |
+| **ROICalculator** | Calculates expected return on investment |
+| **ReputationChecker** | Queries on-chain provider reputation |
+| **BudgetManager** | Enforces daily/per-service spending limits |
+| **StrategyEngine** | Combines factors using configurable strategies |
+
+### Strategies
+
+```bash
+# Configure via environment variable
+STRATEGY=conservative  # More cautious, higher threshold (70)
+STRATEGY=balanced      # Default, moderate threshold (55)
+STRATEGY=aggressive    # More willing to pay, lower threshold (45)
+```
+
+### Decision Output
+
+```
+🧠 Decision Brain Analysis:
+─────────────────────────────────────────────
+   ├─ Value Score: 78/100
+   ├─ ROI Score: 65/100 (Expected: 145.0%)
+   ├─ Reputation: 92/100
+   ├─ Budget: 85/100
+   └─ Final Score: 79/100 (threshold: 55)
+─────────────────────────────────────────────
+
+✅ Decision: PAY
+   Confidence: 79.0%
+   Reasoning: Approved: Reputation score strong (92/100)
+```
+
+### Configuration
+
+```bash
+# agent/.env
+PRIVATE_KEY=your_key
+STRATEGY=balanced           # aggressive, balanced, conservative
+DAILY_BUDGET=0.1           # Daily limit in TCRO
+MARKET_VOLATILITY=0.5      # 0-1, higher = data more valuable
+```
 
 ---
 
@@ -205,6 +258,8 @@ PayFlow-x402/
 │   └── package.json
 ├── agent/
 │   ├── client.js                   # AI Agent
+│   ├── decision-brain.js           # 🧠 Decision Brain
+│   ├── decision-history.json       # Learning history
 │   └── package.json
 ├── README.md
 └── hardhat.config.js
