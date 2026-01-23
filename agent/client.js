@@ -11,6 +11,9 @@ require('dotenv').config();
 // Decision Brain - Intelligent Economic Decision Layer
 const { DecisionBrain } = require('./decision-brain');
 
+// Autonomy Module - Full Autonomous Capabilities
+const { AutonomousAgent, executePipeline } = require('./autonomy');
+
 // Configuration
 const BACKEND_URL = process.env.BACKEND_URL || 'http://localhost:3402';
 const CRONOS_TESTNET_RPC = 'https://evm-t3.cronos.org';
@@ -335,4 +338,69 @@ async function demoWithoutWallet() {
     }
 }
 
-main().catch(console.error);
+/**
+ * Autonomous Demo - Full autonomous goal execution
+ */
+async function demoAutonomous() {
+    console.log(`
+╔═══════════════════════════════════════════════════════════╗
+║        PayFlow x402 - AUTONOMOUS MODE                     ║
+║                                                           ║
+║  🤖 Full autonomous goal-based execution                  ║
+║  🔗 Multi-service pipeline                                ║
+║  🛡️ Self-healing error recovery                          ║
+║  📡 Dynamic service discovery                             ║
+╚═══════════════════════════════════════════════════════════╝
+    `);
+
+    const PRIVATE_KEY = process.env.PRIVATE_KEY;
+
+    if (!PRIVATE_KEY) {
+        console.log('⚠️  Autonomous mode requires a wallet.');
+        console.log('   Add PRIVATE_KEY to agent/.env');
+        return;
+    }
+
+    // Create base agent
+    const agentOptions = {
+        strategy: process.env.STRATEGY || 'balanced',
+        dailyBudget: ethers.parseEther(process.env.DAILY_BUDGET || '0.1'),
+        learningEnabled: true
+    };
+
+    const baseAgent = new PayFlowAgent(PRIVATE_KEY, agentOptions);
+    await baseAgent.initialize();
+
+    // Wrap with autonomous capabilities
+    const autonomousAgent = new AutonomousAgent(baseAgent, {
+        maxBudget: ethers.parseEther('0.05'),
+        autoDiscover: true
+    });
+
+    // Enable autonomy
+    await autonomousAgent.enableAutonomy();
+
+    // Print dashboard
+    autonomousAgent.printDashboard();
+
+    // Execute a goal
+    console.log('\n🎯 Executing autonomous goal...');
+    const result = await autonomousAgent.executeGoal({
+        objective: 'Analyze market conditions and sentiment for trading decision',
+        budget: ethers.parseEther('0.03'),
+        constraints: ['ROI > 1.5', 'confidence > 0.6']
+    });
+
+    console.log('\n📈 Final Result:', result);
+
+    // Show analytics
+    console.log('\n📊 Session Analytics:');
+    console.log(autonomousAgent.getAnalytics());
+}
+
+// Check for autonomous mode flag
+if (process.argv.includes('--autonomous') || process.argv.includes('-a')) {
+    demoAutonomous().catch(console.error);
+} else {
+    main().catch(console.error);
+}

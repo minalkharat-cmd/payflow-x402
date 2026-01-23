@@ -247,6 +247,55 @@ MARKET_VOLATILITY=0.5      # 0-1, higher = data more valuable
 
 ---
 
+## 🤖 Autonomous Mode
+
+PayFlow supports **full autonomous operation** with goal-based execution:
+
+### Features
+
+| Module | Capability |
+|--------|------------|
+| **ServicePipeline** | Chain multiple services in parallel/sequential |
+| **ServiceDiscovery** | Auto-discover on-chain services |
+| **SelfHealingEngine** | Retry, circuit breaker, fallback |
+| **AutonomousAgent** | Goal-based orchestration |
+
+### Usage
+
+```bash
+# Run in autonomous mode
+node client.js --autonomous
+
+# Or shorthand
+node client.js -a
+```
+
+### Goal Execution
+
+```javascript
+const result = await autonomousAgent.executeGoal({
+    objective: 'Analyze market conditions for trading decision',
+    budget: ethers.parseEther('0.03'),
+    constraints: ['ROI > 1.5', 'confidence > 0.6']
+});
+```
+
+### Dashboard Output
+
+```
+╔════════════════════════════════════════════════════════════╗
+║              🤖 PayFlow Autonomous Agent                    ║
+╠════════════════════════════════════════════════════════════╣
+║  Mode: AUTONOMOUS                                           ║
+║  Budget: 0.05 TCRO                                          ║
+╠════════════════════════════════════════════════════════════╣
+║  📡 Discovery    Services: 3     Active: 3                  ║
+║  🛡️ Self-Healing  Success: 95%   Circuit Breaks: 0          ║
+╚════════════════════════════════════════════════════════════╝
+```
+
+---
+
 ## 📁 Project Structure
 
 ```
