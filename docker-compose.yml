@@ -1,0 +1,67 @@
+# PayFlow x402 - Docker Compose Configuration
+# Run: docker-compose up -d
+
+version: '3.8'
+
+services:
+  # Redis for caching and rate limiting
+    redis:
+        image: redis:7-alpine
+            container_name: payflow-redis
+                restart: unless-stopped
+                    ports:
+                          - "6379:6379"
+                              volumes:
+                                    - redis_data:/data
+                                        command: redis-server --appendonly yes
+                                            healthcheck:
+                                                  test: ["CMD", "redis-cli", "ping"]
+                                                        interval: 10s
+                                                              timeout: 5s
+                                                                    retries: 5
+
+                                                                      # PayFlow Backend API
+                                                                        backend:
+                                                                            build:
+                                                                                  context: .
+                                                                                        dockerfile: Dockerfile
+                                                                                            container_name: payflow-backend
+                                                                                                restart: unless-stopped
+                                                                                                    ports:
+                                                                                                          - "3402:3402"
+                                                                                                              environment:
+                                                                                                                    - NODE_ENV=production
+                                                                                                                          - PORT=3402
+                                                                                                                                - REDIS_URL=redis://redis:6379
+                                                                                                                                      - CONTRACT_ADDRESS=${CONTRACT_ADDRESS:-0x8A0918149BD77326db99Da12703D4aEd2df507Ae}
+                                                                                                                                            - RPC_URL=${RPC_URL:-https://evm-t3.cronos.org}
+                                                                                                                                                depends_on:
+                                                                                                                                                      redis:
+                                                                                                                                                              condition: service_healthy
+                                                                                                                                                                  healthcheck:
+                                                                                                                                                                        test: ["CMD", "wget", "--spider", "-q", "http://localhost:3402/"]
+                                                                                                                                                                              interval: 30s
+                                                                                                                                                                                    timeout: 10s
+                                                                                                                                                                                          retries: 3
+                                                                                                                                                                                          
+                                                                                                                                                                                            # Optional: Redis Commander for debugging
+                                                                                                                                                                                              redis-commander:
+                                                                                                                                                                                                  image: rediscommander/redis-commander:latest
+                                                                                                                                                                                                      container_name: payflow-redis-ui
+                                                                                                                                                                                                          restart: unless-stopped
+                                                                                                                                                                                                              environment:
+                                                                                                                                                                                                                    - REDIS_HOSTS=local:redis:6379
+                                                                                                                                                                                                                        ports:
+                                                                                                                                                                                                                              - "8081:8081"
+                                                                                                                                                                                                                                  depends_on:
+                                                                                                                                                                                                                                        - redis
+                                                                                                                                                                                                                                            profiles:
+                                                                                                                                                                                                                                                  - debug
+                                                                                                                                                                                                                                                  
+                                                                                                                                                                                                                                                  volumes:
+                                                                                                                                                                                                                                                    redis_data:
+                                                                                                                                                                                                                                                        driver: local
+                                                                                                                                                                                                                                                        
+                                                                                                                                                                                                                                                        networks:
+                                                                                                                                                                                                                                                          default:
+                                                                                                                                                                                                                                                              name: payflow-network
